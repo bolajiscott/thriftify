@@ -1,5 +1,0 @@
-package httpHandler
-
-func New() {
-
-}

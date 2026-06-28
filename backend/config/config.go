@@ -3,8 +3,12 @@ package config
 type Config struct {
 	PostgresConfig PostgresConfig
 	AlatConfig     AlatConfig
+	HTTPConfig     HTTPConfig
 }
 
+type HTTPConfig struct {
+	Port int64
+}
 type PostgresConfig struct {
 	User     string
 	Password string

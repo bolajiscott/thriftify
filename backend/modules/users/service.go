@@ -14,10 +14,12 @@ type Options struct {
 	UserRepo UserRepository
 }
 
-func (opts *Options) valid() error {
+func (opts Options) valid() error {
+	// CAUTION: Interface checks do not work
 	if opts.UserRepo == nil {
 		return errors.New("missing user repository")
 	}
+
 	return nil
 }
 
@@ -26,6 +28,7 @@ type UserModule struct {
 }
 
 func New(opt Options) (*UserModule, error) {
+
 	if err := opt.valid(); err != nil {
 		return nil, err
 	}
@@ -65,22 +68,22 @@ func (u *UserModule) SignUp(ctx context.Context, payload *ReqUserSignUp) *utils.
 	return nil
 }
 
-func (u *UserModule) Login(ctx context.Context, payload *ReqUserLogin) *utils.AppError {
+func (u *UserModule) Login(ctx context.Context, payload *ReqUserLogin) (string, *utils.AppError) {
 	user, err := u.repo.GetUserByEmail(ctx, strings.ToLower(payload.Email))
 	if err != nil {
-		return utils.NewAppError(500, "something went wrong. try again later", nil)
+		return "", utils.NewAppError(500, "something went wrong. try again later", nil)
 	}
 
 	if user == nil {
-		return utils.NewAppError(400, "invalid login credentials", nil)
+		return "", utils.NewAppError(400, "invalid login credentials", nil)
 	}
 
 	ok := utils.CompareHashMatchString(user.PasswordHash, payload.Password)
 	if !ok {
-		return utils.NewAppError(400, "invalid login credentials", nil)
+		return "", utils.NewAppError(400, "invalid login credentials", nil)
 	}
 
-	return nil
+	return "", nil
 }
 
 func (u *UserModule) GetUser(ctx context.Context, userId string) (*RespGetUser, *utils.AppError) {
