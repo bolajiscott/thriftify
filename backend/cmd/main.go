@@ -9,6 +9,7 @@ import (
 	"thriftify/api"
 	"thriftify/config"
 	"thriftify/modules"
+	"time"
 )
 
 func main() {
@@ -18,10 +19,9 @@ func main() {
 
 	cfg, err := config.LoadConfig()
 	if err != nil {
-		log.Fatal("failed to load application config. exited")
+		log.Fatalf("failed to load application config: %s", err.Error())
 		return
 	}
-
 	appModules, err := modules.New(appCtx, cfg)
 	if err != nil {
 		log.Fatalf("error initialising modules: %s", err.Error())
@@ -36,4 +36,7 @@ func main() {
 	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
 
 	<-sigChan
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	api.Stop(ctx)
 }

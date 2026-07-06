@@ -1,6 +1,9 @@
 package groups
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 type MemberStatus string
 type Interval string
@@ -18,21 +21,24 @@ var (
 
 type Groups struct {
 	ID                   string
-	CreatedAt            string
+	CreatedAt            time.Time
 	CreatedBy            string
 	Title                string
 	Description          string
 	ContributionInterval Interval
 	ContributionAmount   int64
 	ContributionCurrency Currency
+	ContributionGoal     int64
+	MaxMembers           int
 }
 
 type GroupMembers struct {
 	ID           string
 	Status       MemberStatus
-	CreatedAt    string
+	CreatedAt    time.Time
 	GroupID      string
 	MemberUserID string
+	IsGroupAdmin bool
 }
 
 type GroupRepo interface {
@@ -43,4 +49,5 @@ type GroupRepo interface {
 type GroupMemberRepo interface {
 	Save(ctx context.Context, group *GroupMembers) (string, error)
 	CheckIsGroupMember(ctx context.Context, userId, groupId string) (bool, error)
+	GetMyGroups(ctx context.Context, userId string) ([]Groups, error)
 }

@@ -36,16 +36,25 @@ func New(ctx context.Context, cfg *config.Config) (*Modules, error) {
 }
 
 func (m *Modules) initStore(ctx context.Context) error {
-	pgStore, err := postgres.NewPostgresStore(ctx, postgres.Config{})
+	pgStore, err := postgres.NewPostgresStore(ctx, postgres.Config{
+		User:        m.cfg.PostgresConfig.User,
+		Password:    m.cfg.PostgresConfig.Password,
+		Host:        m.cfg.PostgresConfig.Host,
+		Port:        m.cfg.PostgresConfig.Port,
+		Database:    m.cfg.PostgresConfig.Database,
+		MaxOpenConn: m.cfg.PostgresConfig.MaxConn,
+	})
 	if err != nil {
 		return err
 	}
 	m.pgStore = pgStore
+	log.Println("postgres store setup complete")
 	return nil
 }
 
 func (m *Modules) initModules() error {
 	userModule, err := users.New(users.Options{
+		Cfg:      m.cfg,
 		UserRepo: m.pgStore.UserStore,
 	})
 	if err != nil {
@@ -54,7 +63,8 @@ func (m *Modules) initModules() error {
 	m.Users = userModule
 
 	groupModule, err := groups.New(&groups.Options{
-		GroupRepo: m.pgStore.GroupsStore,
+		GroupMemberRepo: m.pgStore.GroupMembersStore,
+		GroupRepo:       m.pgStore.GroupsStore,
 	})
 	if err != nil {
 		return err

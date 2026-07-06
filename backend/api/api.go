@@ -14,7 +14,7 @@ type Api struct {
 }
 
 func New(cfg *config.Config, modules *modules.Modules) *Api {
-	httpRouter := httpRouter.New(cfg.HTTPConfig, modules)
+	httpRouter := httpRouter.New(cfg, modules)
 
 	return &Api{
 		modules,

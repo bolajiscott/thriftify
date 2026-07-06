@@ -2,6 +2,7 @@ package httpRouter
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"thriftify/config"
 	"thriftify/modules"
@@ -10,6 +11,7 @@ import (
 )
 
 type HttpRouter struct {
+	cfg     *config.Config
 	port    int64
 	modules *modules.Modules
 	router  http.Server
@@ -17,9 +19,10 @@ type HttpRouter struct {
 	ginRouter *gin.Engine
 }
 
-func New(cfg config.HTTPConfig, modules *modules.Modules) *HttpRouter {
+func New(cfg *config.Config, modules *modules.Modules) *HttpRouter {
 	router := &HttpRouter{
-		port:    cfg.Port,
+		cfg:     cfg,
+		port:    cfg.HTTPConfig.Port,
 		modules: modules,
 	}
 	return router
@@ -31,6 +34,9 @@ func (r *HttpRouter) Start() error {
 	r.setupRoutes(app)
 	r.setupGlobalRoutes(app)
 
+	r.router.Addr = fmt.Sprintf(":%d", r.port)
+	r.router.Handler = app
+
 	return r.router.ListenAndServe()
 }
 
@@ -41,8 +47,8 @@ func (r *HttpRouter) Stop(ctx context.Context) {
 func (r *HttpRouter) setupRoutes(app *gin.Engine) {
 	api := app.Group("/api/v1")
 
-	newUserHandler(r.modules.Users).Setup(api)
-	newGroupHandler(r.modules.Group).Setup(api)
+	newUserHandler(r.cfg, r.modules.Users).Setup(api)
+	newGroupHandler(r.cfg, r.modules.Group).Setup(api)
 }
 
 func (r *HttpRouter) setupGlobalRoutes(app *gin.Engine) {
